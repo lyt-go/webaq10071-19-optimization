@@ -69,4 +69,25 @@ npm run build
   `frontend/src/data/seed.ts`。
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
-- 想回到初始数据：清掉浏览器里 `load-timeline:entries` 这一项，或调用 `resetModule(模块)`。
+- 想回到初始数据：清掉浏览器里 `load-timeline:entries:v2` 这一项，或调用 `resetModule(模块)`。
+
+## 慢资源冷开与阻塞交接
+
+慢资源（`slow`）按同一测试工作站的一次浏览器采样预置 **2400 条**确定性数据
+（`src/data/slow-seed.ts`，批次 `SAMPLE-2400`），每条带稳定的「采样批次 + 采样时序」。
+
+- 列表用虚拟滚动（`src/components/VirtualTable.vue`）只挂载视口附近的行，2400 条也只产生
+  恒定数量的 DOM 节点；全量统计放到空闲帧，冷开关键路径不做大数组遍历与同步落盘
+  （首次业务写入才持久化）。
+- 选择只锚定记录稳定 id（即采样时序），与行的当前位置无关：筛选往返后同 URL 的另一笔请求
+  不会顶替已选的 A；A 离开当前筛选范围时按「历史选择优先」给出说明
+  （`src/domain/handoff.ts`、`src/components/SlowHandoffPanel.vue`）。
+- 交接草稿持久化在 `localStorage` 的 `load-timeline:slow-block-handoff:v1`
+  （`src/data/handoff-store.ts`），中断后可在阻塞清单页恢复继续定位。
+- 阻塞清单（`block`）的来源采样字段只读、由交接带入；原采样已撤回、删除或无法定位时，
+  「确认阻塞」会被 `local-service.ts` 的 hold 规则拦截，不能签出阻塞凭据。
+
+性能埋点（Performance API，可在 DevTools 性能记录里按名称检索）：
+`lt:seed-build`、`lt:seed-load`、`lt:query:sync`（单个同步查询任务）、
+`lt:query:duration`（查询提交→下一帧可选/可交接就绪，含帧调度）、
+`lt:stats`（空闲帧统计）、`lt:cold:ready`。浏览器端验证脚本见仓库同级 `perf-tests/` 目录。

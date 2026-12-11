@@ -4,8 +4,12 @@ export const MODULE = 'block'
 export const ENTITY = '阻塞清单'
 export const NAME = '阻塞清单'
 export const OPERATION_TERM = "确认阻塞"
-export const FIELDS = ["阻塞资源", "阻塞类型", "阻塞时长", "登记编号", "负责人", "生效版本", "附注"]
+export const FIELDS = ["阻塞资源", "阻塞类型", "阻塞时长", "来源采样批次", "来源采样时序", "来源登记编号", "登记编号", "负责人", "生效版本", "附注"]
 export const REQUIRED_FIELDS = ["阻塞资源", "阻塞类型", "阻塞时长"]
+// 来源采样字段由慢资源交接自动带入，不作为人工筛选条件。
+export const FILTER_FIELDS = ["阻塞资源", "阻塞类型", "阻塞时长"]
+// 来源采样锚点只能由慢资源交接带入，人工登记留空（将无法签出，需先完成交接）。
+export const SYSTEM_FIELDS = ["来源采样批次", "来源采样时序", "来源登记编号"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
 export const ACTION_RULES: Record<string, string> = {"确认阻塞": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
 

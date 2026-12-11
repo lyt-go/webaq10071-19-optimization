@@ -1,7 +1,8 @@
 import type { EntryRow } from './types'
+import { buildSlowSeed } from './slow-seed'
 
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
-// 每个模块3-5条有意义的示例数据，数据之间有关联关系
+// 慢资源按同一测试工作站的一次浏览器采样预置 2400 条，生成逻辑见 slow-seed.ts。
 export const SEED_ROWS: Record<string, EntryRow[]> = {
   "timeline": [
     {
@@ -211,28 +212,7 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "登记编号": "TTI-0004", "负责人": "王鹏", "生效版本": "v2.4.0", "附注": "动画优化后TTI改善"
     },
   ],
-  "slow": [
-    {
-      "id": 1, "status": "已确认", "pending": false, "abnormal": true,
-      "资源路径": "/assets/vendor-bundle.js", "加载耗时": "4800", "阻塞影响": "阻塞首屏渲染约4.8秒",
-      "登记编号": "SLOW-0001", "负责人": "王鹏", "生效版本": "v2.3.1", "附注": "vendor包过大需拆包"
-    },
-    {
-      "id": 2, "status": "已确认", "pending": false, "abnormal": true,
-      "资源路径": "https://cdn.example.com/hero-image.jpg", "加载耗时": "3500", "阻塞影响": "LCP严重延迟",
-      "登记编号": "SLOW-0002", "负责人": "李敏", "生效版本": "v2.3.1", "附注": "主图未压缩影响LCP"
-    },
-    {
-      "id": 3, "status": "已确认", "pending": false, "abnormal": false,
-      "资源路径": "/assets/styles.css", "加载耗时": "980", "阻塞影响": "CSS阻塞解析",
-      "登记编号": "SLOW-0003", "负责人": "赵刚", "生效版本": "v2.3.0", "附注": "CSS文件适中"
-    },
-    {
-      "id": 4, "status": "待确认", "pending": true, "abnormal": false,
-      "资源路径": "https://analytics.example.com/sdk.js", "加载耗时": "2200", "阻塞影响": "分析SDK延迟文档解析",
-      "登记编号": "SLOW-0004", "负责人": "王鹏", "生效版本": "v2.4.0", "附注": "第三方SDK影响加载"
-    },
-  ],
+  "slow": buildSlowSeed(),
   "priority": [
     {
       "id": 1, "status": "已确认", "pending": false, "abnormal": false,
@@ -259,22 +239,26 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
     {
       "id": 1, "status": "已确认", "pending": false, "abnormal": true,
       "阻塞资源": "/assets/vendor-bundle.js", "阻塞类型": "Render-blocking", "阻塞时长": "3500",
+      "来源采样批次": "SAMPLE-2400", "来源采样时序": 1, "来源登记编号": "SLOW-0001",
       "登记编号": "BLOC-0001", "负责人": "王鹏", "生效版本": "v2.3.1", "附注": "vendor包阻塞渲染"
     },
     {
       "id": 2, "status": "已确认", "pending": false, "abnormal": false,
       "阻塞资源": "/assets/styles.css", "阻塞类型": "Style-blocking", "阻塞时长": "450",
+      "来源采样批次": "SAMPLE-2400", "来源采样时序": 3, "来源登记编号": "SLOW-0003",
       "登记编号": "BLOC-0002", "负责人": "李敏", "生效版本": "v2.3.1", "附注": "CSS阻塞样式但可接受"
     },
     {
       "id": 3, "status": "待确认", "pending": true, "abnormal": true,
       "阻塞资源": "https://fonts.googleapis.com/css", "阻塞类型": "Font-blocking", "阻塞时长": "1200",
-      "登记编号": "BLOC-0003", "负责人": "赵刚", "生效版本": "v2.3.0", "附注": "外部字体阻塞"
+      "来源采样批次": "SAMPLE-2400", "来源采样时序": 97, "来源登记编号": "SLOW-0097",
+      "登记编号": "BLOC-0003", "负责人": "赵刚", "生效版本": "v2.3.0", "附注": "外部字体阻塞；来源采样已撤回待复核"
     },
     {
       "id": 4, "status": "草稿", "pending": true, "abnormal": false,
       "阻塞资源": "/assets/lazy-module.js", "阻塞类型": "Parser-blocking", "阻塞时长": "250",
-      "登记编号": "BLOC-0004", "负责人": "陈晓", "生效版本": "v2.4.0", "附注": "懒加载模块解析阻塞"
+      "来源采样批次": "SAMPLE-2400", "来源采样时序": 0, "来源登记编号": "",
+      "登记编号": "BLOC-0004", "负责人": "陈晓", "生效版本": "v2.4.0", "附注": "懒加载模块解析阻塞，尚未定位来源采样"
     },
   ],
   "render": [

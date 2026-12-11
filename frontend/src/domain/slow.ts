@@ -4,8 +4,12 @@ export const MODULE = 'slow'
 export const ENTITY = '慢资源'
 export const NAME = '慢资源'
 export const OPERATION_TERM = "标记慢资源"
-export const FIELDS = ["资源路径", "加载耗时", "阻塞影响", "登记编号", "负责人", "生效版本", "附注"]
+export const FIELDS = ["采样批次", "采样时序", "资源路径", "加载耗时", "阻塞影响", "登记编号", "负责人", "生效版本", "附注"]
 export const REQUIRED_FIELDS = ["资源路径", "加载耗时", "阻塞影响"]
+// 采样批次/时序由采样数据层维护，筛选只开放业务字段。
+export const FILTER_FIELDS = ["资源路径", "加载耗时", "阻塞影响"]
+// 人工登记时不开放的系统字段：采样身份由数据层自动分配，避免与 2400 条预置冲突。
+export const SYSTEM_FIELDS = ["采样批次", "采样时序"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
 export const ACTION_RULES: Record<string, string> = {"标记慢资源": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
 

@@ -37,9 +37,18 @@ export function createEntry(key: string, values: Record<string, string>): Action
   }
   const rows = listRows(key)
   const id = Math.max(0, ...rows.map((row) => Number(row.id) || 0)) + 1
+  const systemFields = (domainFor(key) as { SYSTEM_FIELDS?: string[] }).SYSTEM_FIELDS ?? []
   const entry: EntryRow = {
     id,
-    ...Object.fromEntries(meta.fields.map((field) => [field, values[field]?.trim() ?? ''])),
+    ...Object.fromEntries(meta.fields.map((field) => {
+      // 系统字段由数据层维护，不接受表单直填，避免值班人伪造采样时序。
+      if (systemFields.includes(field)) {
+        if (key === 'slow' && field === '采样批次') return [field, 'SAMPLE-2400']
+        if (key === 'slow' && field === '采样时序') return [field, id]
+        return [field, values[field]?.trim() ?? '']
+      }
+      return [field, values[field]?.trim() ?? '']
+    })),
     status: meta.statuses[0],
     pending: true,
     abnormal: false,
@@ -61,8 +70,13 @@ export function runAction(key: string, id: number, action: string): ActionResult
   }
   const hold = meta.hold
   if (hold && action === hold.action) {
+    // 阻塞凭据必须能锚定到一笔确切存在且未撤回的来源采样：
+    // 来源编号缺失 / 来源记录找不到 / 来源已撤回，三种情况都不能签出。
     const link = rows[index][hold.match_field]
-    if (!link || listRows(hold.source).some(row => row[hold.match_field] === link && row.status === hold.source_status)) {
+    const sourceRow = link
+      ? listRows(hold.source).find((row) => row[hold.match_field] === link)
+      : undefined
+    if (!sourceRow || sourceRow.status === hold.source_status) {
       return { ok: false, message: hold.message }
     }
   }

@@ -1,0 +1,11 @@
+{
+  "name": "load-timeline-perf-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-all.mjs",
+    "edge": "node tests/edge.mjs"
+  },
+  "comment": "playwright 复用工作站全局安装（/usr/local/lib/node_modules/playwright），浏览器为原生 arm64 Chromium；node_modules 下为本地软链。"
+}
